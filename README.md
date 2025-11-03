@@ -6,12 +6,16 @@ AI-powered coding assistant CLI tool that helps you with coding tasks through na
 
 - 🤖 **AI-Powered**: Uses OpenAI's API for intelligent coding assistance
 - 🛠️ **File Operations**: Read, write, and manage files with AI guidance
-- 🔍 **Code Search**: Search through your codebase intelligently
+- 🔍 **Advanced Search**: Glob patterns and text search with powerful filtering
+- 📊 **Project Analysis**: Analyze codebase structure and statistics
 - ⚡ **Command Execution**: Run shell commands safely with confirmation
 - 🎯 **Agentic Loop**: AI can use multiple tools to complete complex tasks
 - 🔧 **Configurable**: Support for OpenAI, OpenRouter, LocalAI, and other compatible APIs
-- 🎨 **Beautiful UI**: Colored output with spinners and progress indicators
+- 🎨 **Professional Visual UI**: Beautiful ASCII art, colored boxes, and modern terminal design
+- 📊 **Rich Feedback**: Visual progress indicators, token usage stats, and tool execution displays
 - 📝 **Interactive Mode**: Multi-turn conversations for complex tasks
+- 🎭 **Themed Interface**: Consistent color scheme with professional styling
+- 🌐 **Glob Support**: Advanced file pattern matching and project-wide operations
 
 ## Installation
 
@@ -53,12 +57,21 @@ codechat test
 ### 3. Start chatting with the AI
 
 ```bash
-# Option 1: Quick start - opens interactive prompt
+# Option 1: Quick start - opens beautiful interactive prompt
 codechat
 
 # Option 2: Direct chat with prompt
 codechat chat "Create a REST API with Express and SQLite"
 ```
+
+When you run `codechat`, you'll see a clean, professional interface with:
+- 🚀 Beautiful ASCII art logo with shadow effects
+- 💬 Single, elegant prompt with clear instructions
+- 🎨 Professional color scheme (indigo, purple, emerald, cyan)
+- 📊 Visual status displays with icons and colors
+- 📈 Progress indicators and animated spinners
+- 🎭 Themed boxes with rounded borders and backgrounds
+- 📋 Rich visual feedback for all operations
 
 ## Commands
 
@@ -128,6 +141,70 @@ Test the API connection and configuration.
 codechat test
 ```
 
+### `codechat glob <pattern>`
+Find files using glob patterns with professional output.
+
+```bash
+# Find all JavaScript files
+codechat glob "*.js"
+
+# Find files in src directory
+codechat glob "src/**/*"
+
+# Ignore node_modules and dist
+codechat glob "**/*" --ignore "node_modules/**" "dist/**"
+
+# Include dot files
+codechat glob ".*" --dot
+
+# Show absolute paths
+codechat glob "*.json" --absolute
+```
+
+**Options:**
+- `-i, --ignore <patterns...>`: Patterns to ignore
+- `-d, --dot`: Include dot files
+- `-a, --absolute`: Show absolute paths
+
+### `codechat search <pattern> <search>`
+Search for text patterns in files matching glob patterns.
+
+```bash
+# Search for "function" in all JavaScript files
+codechat search "*.js" "function"
+
+# Case sensitive search
+codechat search "*.py" "Class" --case-sensitive
+
+# Limit results
+codechat search "**/*.js" "import" --max-results 50
+
+# Ignore directories
+codechat search "**/*" "TODO" --ignore "node_modules/**" "dist/**"
+```
+
+**Options:**
+- `-i, --ignore <patterns...>`: Patterns to ignore
+- `-c, --case-sensitive`: Case sensitive search
+- `-m, --max-results <number>`: Maximum results to return
+
+### `codechat analyze [patterns...]`
+Analyze project structure and generate statistics.
+
+```bash
+# Analyze entire project
+codechat analyze
+
+# Analyze specific patterns
+codechat analyze "src/**/*" "tests/**/*"
+
+# Custom ignore patterns
+codechat analyze --ignore "coverage/**" "logs/**"
+```
+
+**Options:**
+- `-i, --ignore <patterns...>`: Patterns to ignore
+
 ### `codechat status`
 Show current configuration status and connection health.
 
@@ -145,9 +222,12 @@ The AI assistant has access to these tools:
 - **list_files**: List directory contents
 - **create_directory**: Create new directories
 
-### 🔍 Search & Analysis
+### 🔍 Advanced Search & Analysis
 - **search_files**: Search for text patterns across files
-- **Pattern matching**: Support for regex and case-sensitive search
+- **glob_files**: Find files using glob patterns (e.g., `**/*.js`, `src/**/*`)
+- **glob_search**: Search text within files matching glob patterns
+- **analyze_project**: Analyze project structure and generate statistics
+- **Pattern matching**: Support for regex, case-sensitive search, and ignore patterns
 
 ### ⚡ Command Execution
 - **execute_command**: Run shell commands safely
@@ -293,6 +373,41 @@ Analyze and improve existing code:
 codechat chat "Review the code in src/ and suggest improvements"
 codechat chat "Add TypeScript types to all JavaScript files"
 ```
+
+## Visual Experience
+
+The CLI features a modern, professional interface with:
+
+- **ASCII Art Logo**: Beautiful OpenCode branding with shadow effects
+- **Colored Boxes**: Organized information display with rounded borders
+- **Progress Indicators**: Animated spinners and loading states
+- **Status Displays**: Clear configuration and connection status
+- **Tool Execution Feedback**: Visual representation of AI actions with icons
+- **Token Usage Statistics**: Detailed API usage information in styled boxes
+- **Professional Color Scheme**: Indigo, purple, emerald, and cyan theme
+- **Responsive Layout**: Adapts to terminal width
+
+### Interface Elements
+
+- 🚀 **Header**: Professional ASCII art logo with shadow effects
+- 💬 **Single Prompt**: Clean, elegant input with integrated instructions
+- 📋 **Status Boxes**: Configuration and connection information with icons
+- 🔧 **Tool Execution**: Visual feedback for file operations with emojis
+- 📊 **Statistics**: Token usage and performance metrics in themed boxes
+- ✅ **Success/Error Messages**: Clear visual feedback with appropriate colors
+- 🎭 **Themed Colors**: Consistent color palette throughout the interface
+- 📭 **Interaction Dividers**: Clean separation between conversations
+
+### Color Scheme
+
+- **Primary**: Indigo (#6366f1) - Main actions and headers
+- **Secondary**: Purple (#8b5cf6) - Secondary elements
+- **Success**: Emerald (#10b981) - Success messages
+- **Warning**: Amber (#f59e0b) - Warnings
+- **Error**: Red (#ef4444) - Error messages
+- **Info**: Blue (#3b82f6) - Information
+- **Accent**: Cyan (#06b6d4) - Highlights and accents
+- **Muted**: Gray (#6b7280) - Secondary text
 
 ## Troubleshooting
 
