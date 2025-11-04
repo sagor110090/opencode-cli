@@ -4,6 +4,8 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import ora from 'ora';
 import inquirer from 'inquirer';
+import readline from 'readline';
+import { simpleChat } from './simple-chat.js';
 import { 
   loadConfig, 
   setupConfig, 
@@ -70,7 +72,7 @@ program
           const result = await aiClient.chat(prompt, options.model, (toolName, args) => {
             console.log(chalk.cyan(`🔧 Executing: ${toolName}`));
             console.log(chalk.gray(`   Args: ${JSON.stringify(args, null, 2)}`));
-          });
+          }, false); // Single prompt - no context maintenance needed
           
           spinner.stop();
           
@@ -158,6 +160,56 @@ program
   });
 
 program
+  .command('clear-context')
+  .description('Clear conversation context memory')
+  .action(async () => {
+    try {
+      const config = await loadConfig();
+      const aiClient = new AIClient(config);
+      aiClient.clearContext();
+      console.log(chalk.green('✅ Conversation context cleared.'));
+    } catch (error) {
+      console.error(chalk.red('Error:'), error.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('context')
+  .description('Show conversation context status')
+  .action(async () => {
+    try {
+      const config = await loadConfig();
+      const aiClient = new AIClient(config);
+      const summary = aiClient.getContextSummary();
+      
+      console.log(chalk.cyan('\n📝 Conversation Context:'));
+      console.log(chalk.gray(`Total messages: ${summary.totalMessages}`));
+      console.log(chalk.gray(`Context size: ${summary.contextSize} bytes`));
+      
+      if (summary.totalMessages === 0) {
+        console.log(chalk.yellow('No conversation history stored.'));
+      }
+      console.log();
+    } catch (error) {
+      console.error(chalk.red('Error:'), error.message);
+      process.exit(1);
+    }
+  });
+
+program
+  .command('simple')
+  .description('Start simple interactive chat mode (better paste support)')
+  .action(async () => {
+    try {
+      await simpleChat();
+    } catch (error) {
+      console.error(chalk.red('Error:'), error.message);
+      process.exit(1);
+    }
+  });
+
+program
   .command('status')
   .description('Show current configuration status')
   .action(async () => {
@@ -204,7 +256,8 @@ program
 
 async function interactiveMode(aiClient, config, model = null) {
   console.log(chalk.cyan('\n🤖 Interactive Chat Mode'));
-  console.log(chalk.gray('Type "exit" or press Ctrl+C to quit\n'));
+  console.log(chalk.gray('Type "exit" or press Ctrl+C to quit'));
+  console.log(chalk.gray('💡 Tips: Paste multi-line text, then press Enter to send\n'));
   
   while (true) {
     try {
@@ -214,41 +267,51 @@ async function interactiveMode(aiClient, config, model = null) {
           name: 'prompt',
           message: chalk.blue('You:'),
           validate: (input) => {
-            if (!input.trim()) return 'Please enter a prompt';
+            const trimmed = input.trim();
+            if (!trimmed) return true; // Allow empty to continue
+            if (trimmed.toLowerCase() === 'exit') return true;
             return true;
           }
         }
       ]);
       
-      if (prompt.toLowerCase() === 'exit') {
+      const trimmedPrompt = prompt.trim();
+      
+      if (trimmedPrompt.toLowerCase() === 'exit') {
         console.log(chalk.yellow('👋 Goodbye!'));
         break;
       }
       
+      if (!trimmedPrompt) {
+        continue; // Skip empty input
+      }
+      
       const spinner = ora('🤖 Thinking...').start();
-      const result = await aiClient.chat(prompt, model, (toolName, args) => {
+      const result = await aiClient.chat(trimmedPrompt, model, (toolName, args) => {
         spinner.stop();
         console.log(chalk.cyan(`🔧 Executing: ${toolName}`));
         console.log(chalk.gray(`   Args: ${JSON.stringify(args, null, 2)}`));
         spinner.start();
-      });
+      }, true); // Interactive mode - maintain context
       
       spinner.stop();
       
       if (result.success) {
-        console.log(chalk.green('🤖 Assistant:'));
+        console.log(chalk.green('\n🤖 Assistant:'));
         console.log(result.content);
         console.log();
       } else {
-        console.log(chalk.red('❌ Error:'), result.error);
+        console.log(chalk.red('\n❌ Error:'), result.error);
         console.log();
       }
     } catch (error) {
-      if (error.name === 'ExitPromptError') {
+      if (error.name === 'ExitPromptError' || error.name === 'ERR_USE_AFTER_CLOSE') {
         console.log(chalk.yellow('\n👋 Goodbye!'));
         break;
       }
-      console.error(chalk.red('Error:'), error.message);
+      if (!error.message.includes('readline was closed')) {
+        console.error(chalk.red('Error:'), error.message);
+      }
     }
   }
 }
